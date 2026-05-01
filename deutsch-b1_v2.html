@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch B1 — Programa de estudos</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --bg2: #f5f4f0; --text: #1a1a1a; --text2: #666;
+  --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+  --purple: #534AB7; --purple-light: #EEEDFE; --purple-mid: #AFA9EC; --purple-dark: #3C3489;
+  --green-bg: #EAF3DE; --green-border: #639922; --green-text: #27500A;
+  --red-bg: #FCEBEB; --red-border: #E24B4A; --red-text: #501313;
+  --radius: 8px; --radius-lg: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1e1e; --bg2: #2a2a2a; --text: #f0f0f0; --text2: #aaa;
+    --border: rgba(255,255,255,0.12); --border2: rgba(255,255,255,0.22);
+    --purple-light: #2e2b4a; --green-bg: #1a2e10; --green-text: #a8d878;
+    --red-bg: #2e1010; --red-text: #f09595; }
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg2); color: var(--text); min-height: 100vh; padding: 1.5rem 1rem; }
+#app { max-width: 720px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 2rem; }
+.header h1 { font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+.header p { font-size: 14px; color: var(--text2); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+.nav-btn { padding: 9px 16px; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text2); font-size: 13px; cursor: pointer; transition: all 0.15s; }
+.nav-btn:hover { background: var(--bg2); }
+.nav-btn.active { background: var(--purple-light); color: var(--purple-dark); border-color: var(--purple-mid); font-weight: 600; }
+.section { display: none; }
+.section.active { display: block; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.topic-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; cursor: pointer; transition: all 0.15s; }
+.topic-card:hover { border-color: var(--purple-mid); background: var(--purple-light); }
+.topic-card.active { border: 2px solid var(--purple); background: var(--purple-light); }
+.topic-card h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.topic-card p { font-size: 12px; color: var(--text2); }
+.topic-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--purple-light); color: var(--purple); margin-bottom: 8px; font-weight: 600; }
+.exercise-box { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+.exercise-question { font-size: 16px; color: var(--text); margin-bottom: 1.25rem; line-height: 1.6; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option-btn { text-align: left; padding: 11px 14px; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 14px; cursor: pointer; transition: all 0.15s; line-height: 1.4; }
+.option-btn:hover:not(:disabled) { background: var(--bg2); border-color: var(--border2); }
+.option-btn.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); font-weight: 600; }
+.option-btn.wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+.option-btn:disabled { cursor: default; }
+.explanation { margin-top: 1rem; padding: 12px 14px; border-radius: var(--radius); border-left: 3px solid var(--green-border); background: var(--green-bg); display: none; }
+.explanation.show { display: block; }
+.explanation.error { border-color: var(--red-border); background: var(--red-bg); }
+.explanation h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--green-text); }
+.explanation.error h4 { color: var(--red-text); }
+.explanation p { font-size: 13px; line-height: 1.7; color: var(--text2); }
+.next-btn { margin-top: 1rem; padding: 9px 20px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 14px; cursor: pointer; display: none; }
+.next-btn.show { display: inline-block; }
+.next-btn:hover { background: var(--bg2); }
+.progress-bar { height: 4px; background: var(--bg2); border-radius: 99px; margin-bottom: 1.25rem; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--purple); border-radius: 99px; transition: width 0.3s; }
+.score-display { display: flex; gap: 12px; margin-bottom: 1rem; }
+.score-card { flex: 1; background: var(--bg2); border-radius: var(--radius); padding: 12px; text-align: center; }
+.score-card .num { font-size: 24px; font-weight: 600; }
+.score-card .lbl { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.plan-item { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.25rem; margin-bottom: 0.75rem; }
+.plan-item h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.plan-item p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.plan-week { font-size: 12px; font-weight: 600; color: var(--purple); background: var(--purple-light); display: inline-block; padding: 2px 10px; border-radius: 99px; margin-bottom: 8px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--bg2); color: var(--text2); }
+.text-box { background: var(--bg2); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 1rem; font-size: 14px; line-height: 1.75; border-left: 3px solid var(--purple-mid); }
+.counter-badge { font-size: 12px; color: var(--text2); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>&#127465;&#127466; Deutsch B1</h1>
+    <p>Programa de estudos com exerc&#237;cios e explica&#231;&#245;es</p>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showSection('plan',this)">&#128203; Plano de estudos</button>
+    <button class="nav-btn" onclick="showSection('grammar',this)">&#128208; Gram&#225;tica</button>
+    <button class="nav-btn" onclick="showSection('vocab',this)">&#128218; Vocabul&#225;rio</button>
+    <button class="nav-btn" onclick="showSection('reading',this)">&#128214; Compreens&#227;o</button>
+  </div>
+
+  <div id="plan" class="section active">
+    <div class="plan-item"><span class="plan-week">Semana 1-2</span><h3>Tempos verbais: Pr&#228;teritum e Konjunktiv II</h3><p>Revisar o passado narrativo (Pr&#228;teritum) de verbos regulares e irregulares. Praticar o Konjunktiv II para pedidos educados, hip&#243;teses e desejos (h&#228;tte, w&#228;re, k&#246;nnte, w&#252;rde).</p><div class="tag-row"><span class="tag">verbos irregulares</span><span class="tag">modais no passado</span><span class="tag">w&#252;rde + Infinitiv</span></div></div>
+    <div class="plan-item"><span class="plan-week">Semana 3-4</span><h3>Casos: Genitivo e preposi&#231;&#245;es de caso duplo</h3><p>Consolidar o Genitivo (wegen, trotz, w&#228;hrend, innerhalb). Praticar preposi&#231;&#245;es de dois casos (an, auf, in, &#252;ber, unter, vor, hinter, neben, zwischen) com foco na diferen&#231;a Akkusativ (movimento) vs. Dativ (posi&#231;&#227;o).</p><div class="tag-row"><span class="tag">Genitiv</span><span class="tag">Wechselpr&#228;positionen</span><span class="tag">wo vs. wohin</span></div></div>
+    <div class="plan-item"><span class="plan-week">Semana 5-6</span><h3>Ora&#231;&#245;es subordinadas e conectivos</h3><p>Praticar conjun&#231;&#245;es subordinantes que alteram a ordem (weil, obwohl, damit, falls, nachdem, bevor, w&#228;hrend). Treinar ora&#231;&#245;es relativas no Nominativ e Akkusativ.</p><div class="tag-row"><span class="tag">Verb-Ende</span><span class="tag">Relativs&#228;tze</span><span class="tag">zweiteilige Konnektoren</span></div></div>
+    <div class="plan-item"><span class="plan-week">Semana 7-8</span><h3>Voz passiva e verbos com preposi&#231;&#227;o fixa</h3><p>Revisar Vorgangspassiv (werden + Partizip II) nos tempos Pr&#228;sens e Pr&#228;teritum. Memorizar verbos com preposi&#231;&#227;o fixa (warten auf, sich freuen &#252;ber, denken an) e as perguntas correspondentes.</p><div class="tag-row"><span class="tag">Passiv Pr&#228;sens</span><span class="tag">Passiv Pr&#228;teritum</span><span class="tag">Pr&#228;positionaladverbien</span></div></div>
+    <div class="plan-item"><span class="plan-week">Semana 9-10</span><h3>Vocabul&#225;rio tem&#225;tico e leitura</h3><p>Campos lexicais do B1: trabalho, sa&#250;de, meio ambiente, tecnologia, sociedade. Exerc&#237;cios de compreens&#227;o de texto com perguntas de infer&#234;ncia e vocabul&#225;rio em contexto.</p><div class="tag-row"><span class="tag">Beruf</span><span class="tag">Umwelt</span><span class="tag">Gesundheit</span><span class="tag">Gesellschaft</span></div></div>
+  </div>
+
+  <div id="grammar" class="section">
+    <div class="topic-grid">
+      <div class="topic-card active" onclick="selectGrammarTopic('konjunktiv',this)"><div class="topic-badge">Konjunktiv II</div><h3>Konjunktiv II</h3><p>Hip&#243;teses e pedidos</p></div>
+      <div class="topic-card" onclick="selectGrammarTopic('passiv',this)"><div class="topic-badge">Passiv</div><h3>Voz passiva</h3><p>Vorgangspassiv</p></div>
+      <div class="topic-card" onclick="selectGrammarTopic('subordinate',this)"><div class="topic-badge">S&#228;tze</div><h3>Subordinadas</h3><p>weil, obwohl, damit&#8230;</p></div>
+      <div class="topic-card" onclick="selectGrammarTopic('praeteritum',this)"><div class="topic-badge">Pr&#228;teritum</div><h3>Pr&#228;teritum</h3><p>Passado narrativo</p></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="g-progress" style="width:0%"></div></div>
+    <div class="score-display">
+      <div class="score-card"><div class="num" id="g-correct">0</div><div class="lbl">corretas</div></div>
+      <div class="score-card"><div class="num" id="g-total">0</div><div class="lbl">respondidas</div></div>
+    </div>
+    <div id="grammar-exercise"></div>
+  </div>
+
+  <div id="vocab" class="section">
+    <div class="topic-grid">
+      <div class="topic-card active" onclick="selectVocabTopic('beruf',this)"><div class="topic-badge">Beruf</div><h3>Trabalho</h3><p>Emprego e carreira</p></div>
+      <div class="topic-card" onclick="selectVocabTopic('umwelt',this)"><div class="topic-badge">Umwelt</div><h3>Meio ambiente</h3><p>Natureza e ecologia</p></div>
+      <div class="topic-card" onclick="selectVocabTopic('koerper',this)"><div class="topic-badge">Gesundheit</div><h3>Sa&#250;de</h3><p>Corpo e medicina</p></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="v-progress" style="width:0%"></div></div>
+    <div class="score-display">
+      <div class="score-card"><div class="num" id="v-correct">0</div><div class="lbl">corretas</div></div>
+      <div class="score-card"><div class="num" id="v-total">0</div><div class="lbl">respondidas</div></div>
+    </div>
+    <div id="vocab-exercise"></div>
+  </div>
+
+  <div id="reading" class="section">
+    <div class="progress-bar"><div class="progress-fill" id="r-progress" style="width:0%"></div></div>
+    <div class="score-display">
+      <div class="score-card"><div class="num" id="r-correct">0</div><div class="lbl">corretas</div></div>
+      <div class="score-card"><div class="num" id="r-total">0</div><div class="lbl">respondidas</div></div>
+    </div>
+    <div id="reading-exercise"></div>
+  </div>
+</div>
+<script>
+const grammarData = {"konjunktiv": [{"q": "Wählen Sie die richtige Form: „Wenn ich mehr Zeit _____, würde ich mehr lesen.“", "opts": ["hätte", "habe", "hatte", "haben würde"], "ans": 0, "expl": "<strong>Correto: hätte</strong> — No Konjunktiv II, a forma de <em>haben</em> é <em>hätte</em>. Usamos Konjunktiv II em orações condicionais com <em>wenn</em> para falar de situações hipotéticas ou irreais. A estrutura é: <em>wenn + Konjunktiv II, würde + Infinitiv</em>."}, {"q": "Pedido educado: „___ Sie mir bitte helfen?“ (können, formal)", "opts": ["Könnten", "Können", "Konnten", "Würden können"], "ans": 0, "expl": "<strong>Correto: Könnten</strong> — <em>Könnten Sie...?</em> é a forma educada de pedir. O Konjunktiv II de <em>können</em> é <em>könnte/könntest/könnte/könnten</em>. É mais educado que <em>Können Sie...?</em> (Präsens)."}, {"q": "„Ich wünschte, ich ___ das nicht gesagt.“ (haben)", "opts": ["hätte", "hatte", "habe", "würde haben"], "ans": 0, "expl": "<strong>Correto: hätte</strong> — Após <em>ich wünschte</em>, usa-se Konjunktiv II. Para o passado hipotético usa-se: <em>Konjunktiv II de haben/sein + Partizip II</em>. Portanto: <em>hätte gesagt</em>."}, {"q": "„An deiner Stelle ___ ich das Angebot annehmen.“ (werden)", "opts": ["würde", "werde", "würd", "würdest"], "ans": 0, "expl": "<strong>Correto: würde</strong> — A estrutura <em>an deiner Stelle würde ich...</em> (no seu lugar eu...) usa <em>würde + Infinitiv</em>. A conjugação: ich würde, du würdest, er würde."}, {"q": "„Es ___ schön, wenn du kommen könntest.“ (sein)", "opts": ["wäre", "sei", "war", "ist"], "ans": 0, "expl": "<strong>Correto: wäre</strong> — O Konjunktiv II de <em>sein</em> é <em>wäre/wärst/wäre/wären</em>. Não confunda com o Präteritum <em>war</em>, que é o passado indicativo."}, {"q": "„Wenn es nicht so teuer ___, würde ich es kaufen.“ (sein)", "opts": ["wäre", "war", "ist", "sei"], "ans": 0, "expl": "<strong>Correto: wäre</strong> — Condição irreal no presente: <em>wenn + Konjunktiv II, würde + Infinitiv</em>. O verbo <em>sein</em> fica como <em>wäre</em>."}, {"q": "„___ du mir bitte das Salz geben?“ (können, informal)", "opts": ["Könntest", "Kannst", "Konntest", "Solltest"], "ans": 0, "expl": "<strong>Correto: Könntest</strong> — Para pedidos educados no singular informal (du), usa-se <em>könntest</em>. Comparando: <em>Kannst du</em> = Präsens (direto), <em>Könntest du</em> = Konjunktiv II (mais educado)."}], "passiv": [{"q": "Transforme: „Man baut hier ein neues Haus.“ → Passiv Präsens", "opts": ["Hier wird ein neues Haus gebaut.", "Hier ist ein neues Haus gebaut.", "Hier wird ein neues Haus bauen.", "Ein neues Haus hat gebaut werden."], "ans": 0, "expl": "<strong>Correto: Hier wird ein neues Haus gebaut.</strong> — O Vorgangspassiv no Präsens é formado por: <em>werden (conjugado) + Partizip II</em>. O sujeito <em>man</em> desaparece ou fica como agente com <em>von + Dativ</em>."}, {"q": "Passiv Präteritum: „Das Fenster ___ geöffnet.“ (werden)", "opts": ["wurde", "wird", "worden", "ist"], "ans": 0, "expl": "<strong>Correto: wurde</strong> — No Passiv Präteritum usa-se: <em>wurde/wurden + Partizip II</em>. Compare: Präsens = <em>wird geöffnet</em>, Präteritum = <em>wurde geöffnet</em>."}, {"q": "„Das Buch ___ von dem Autor geschrieben.“ (werden, Präsens)", "opts": ["wird", "wurde", "ist", "worden"], "ans": 0, "expl": "<strong>Correto: wird</strong> — <em>von + Dativ</em> indica o agente da ação passiva. Aqui: <em>von dem Autor</em> = pelo autor. A frase no Passiv Präsens fica: <em>Das Buch wird von dem Autor geschrieben.</em>"}, {"q": "„Die Kinder ___ ins Bett gebracht worden.“ — qual tempo verbal?", "opts": ["Perfekt Passiv", "Präsens Passiv", "Präteritum Passiv", "Plusquamperfekt"], "ans": 0, "expl": "<strong>Correto: Perfekt Passiv</strong> — O Perfekt Passiv usa: <em>sein (conjugado) + Partizip II + worden</em>. Atenção: usa-se <em>worden</em> (sem ge-), não <em>geworden</em>. Ex: <em>Es ist gemacht worden.</em>"}, {"q": "„Hier ___ nicht geraucht.“ (dürfen + Passiv, Präsens)", "opts": ["darf nicht geraucht werden", "wird nicht geraucht dürfen", "darf nicht geraucht sein", "kann nicht geraucht werden"], "ans": 0, "expl": "<strong>Correto: darf nicht geraucht werden</strong> — Passiv com verbos modais: <em>modal (conjugado) + Partizip II + werden</em>. A ordem no final da frase fica: <em>geraucht werden</em>."}, {"q": "Qual frase está na voz passiva?", "opts": ["Das Essen wird gekocht.", "Er kocht das Essen.", "Das Essen ist gut.", "Sie kochen immer zusammen."], "ans": 0, "expl": "<strong>Correto: Das Essen wird gekocht.</strong> — A voz passiva tem a estrutura <em>werden + Partizip II</em>. Nas outras frases, o verbo é <em>kochen</em> na voz ativa ou <em>sein</em> como cópula."}], "subordinate": [{"q": "„Ich gehe nicht zur Party, ___ ich krank bin.“ (razão)", "opts": ["weil", "damit", "obwohl", "bevor"], "ans": 0, "expl": "<strong>Correto: weil</strong> — <em>Weil</em> (porque) indica a causa. O verbo vai para o final da oração subordinada. Compare: <em>denn</em> também significa 'porque', mas a ordem das palavras fica como na oração principal (verbo na 2ª posição)."}, {"q": "„___ er müde war, arbeitete er weiter.“ (contraste)", "opts": ["Obwohl", "Weil", "Damit", "Als"], "ans": 0, "expl": "<strong>Correto: Obwohl</strong> — <em>Obwohl</em> (embora/apesar de) expressa contraste ou concessão. Após a oração subordinada com <em>obwohl</em>, a oração principal começa com o verbo (inversão): <em>Obwohl er müde war, arbeitete er weiter.</em>"}, {"q": "„Sie lernt viel, ___ sie die Prüfung besteht.“ (finalidade)", "opts": ["damit", "weil", "obwohl", "nachdem"], "ans": 0, "expl": "<strong>Correto: damit</strong> — <em>Damit</em> (para que) expressa finalidade quando os sujeitos das orações são diferentes. Quando é o mesmo sujeito, usa-se <em>um...zu + Infinitiv</em>: <em>Sie lernt viel, um die Prüfung zu bestehen.</em>"}, {"q": "„___ er das Studium abgeschlossen hatte, fand er schnell Arbeit.“ (tempo anterior)", "opts": ["Nachdem", "Bevor", "Während", "Seitdem"], "ans": 0, "expl": "<strong>Correto: Nachdem</strong> — <em>Nachdem</em> (depois que) indica que a ação da subordinada ocorreu antes. Atenção: exige Plusquamperfekt na subordinada (hatte...abgeschlossen) + Präteritum/Perfekt na principal."}, {"q": "Identifique o erro: „Ich weiß nicht, wo er wohnt er.“", "opts": ["'er' repetido no final", "'wo' deveria ser 'was'", "Falta Partizip II", "'wohnt' deveria ser 'wohnte'"], "ans": 0, "expl": "<strong>Correto: o 'er' extra está errado.</strong> — Em orações subordinadas, o sujeito não se repete. O verbo vai para o final, mas o sujeito é mencionado apenas uma vez. A frase correta é: <em>Ich weiß nicht, wo er wohnt.</em>"}, {"q": "„Das ist das Buch, ___ ich empfohlen habe.“ (pronome relativo, Akkusativ)", "opts": ["das", "der", "dem", "dessen"], "ans": 0, "expl": "<strong>Correto: das</strong> — O pronome relativo concorda em gênero e número com o substantivo antecedente (<em>das Buch</em> = neutro), mas o caso é determinado pela função na oração relativa (aqui: objeto direto de <em>empfehlen</em> = Akkusativ). Neutro Akkusativ = <em>das</em>."}], "praeteritum": [{"q": "Präteritum de 'sein' (3ª pessoa singular): „Er ___ gestern zu Hause.“", "opts": ["war", "wurde", "ist", "hat gewesen"], "ans": 0, "expl": "<strong>Correto: war</strong> — O Präteritum de <em>sein</em> é irregular: ich war, du warst, er/sie/es war, wir/sie/Sie waren. No alemão escrito e narrativo, <em>sein</em> e <em>haben</em> aparecem quase sempre no Präteritum, não no Perfekt."}, {"q": "Präteritum de 'gehen': „Sie ___ gestern ins Kino.“", "opts": ["ging", "gegangen", "geht", "gehte"], "ans": 0, "expl": "<strong>Correto: ging</strong> — <em>Gehen</em> é um verbo forte (irregular). O Präteritum é: ich ging, du gingst, er/sie/es ging, wir/sie/Sie gingen. Verbos fortes geralmente mudam o radical no Präteritum."}, {"q": "„Wir ___ das gestern nicht.“ (wissen, Präteritum)", "opts": ["wussten", "wisseten", "haben gewusst", "wußen"], "ans": 0, "expl": "<strong>Correto: wussten</strong> — <em>Wissen</em> é verbo misto: Präteritum <em>wusste</em> (sg) / <em>wussten</em> (pl). Atenção: <em>wussten</em> para 'wir'. Os verbos modais também são mistos: <em>musste, konnte, wollte, durfte, sollte, mochte</em>."}, {"q": "Qual é o Präteritum correto de 'kommen' para 'ich'?", "opts": ["kam", "käme", "bin gekommen", "komme"], "ans": 0, "expl": "<strong>Correto: kam</strong> — <em>Kommen</em> é verbo forte: ich kam, du kamst, er/sie/es kam, wir/sie/Sie kamen. Não confunda <em>kam</em> (Präteritum) com <em>käme</em> (Konjunktiv II) ou <em>bin gekommen</em> (Perfekt)."}, {"q": "„Das Kind ___ und ___.“ (schlafen + träumen, Präteritum)", "opts": ["schlief und träumte", "schlaf und träumte", "schlief und traumte", "schlieft und träumte"], "ans": 0, "expl": "<strong>Correto: schlief und träumte</strong> — <em>Schlafen</em> é verbo forte (schlief), <em>träumen</em> é fraco (träumte = radical + -te). Verbos fracos no Präteritum: radical + te/test/ten."}, {"q": "„Er ___ das Buch nicht lesen.“ (können, Präteritum)", "opts": ["konnte", "konnete", "könnte", "hat nicht gelesen können"], "ans": 0, "expl": "<strong>Correto: konnte</strong> — Verbos modais no Präteritum: <em>müssen → musste, können → konnte, wollen → wollte, dürfen → durfte, sollen → sollte, mögen → mochte</em>. Note: sem Umlaut, ao contrário do Konjunktiv II (könnte, müsste...)."}]};
+const vocabData = {"beruf": [{"q": "„Die Stelle ist ___ — bitte bewerben Sie sich bis Freitag.“ (a vaga está disponível)", "opts": ["zu besetzen", "zu besitzen", "zu bezahlen", "zu besuchen"], "ans": 0, "expl": "<strong>Correto: zu besetzen</strong> — <em>eine Stelle besetzen</em> = preencher uma vaga. <em>sich bewerben</em> = candidatar-se. Vocabulário essencial: <em>die Bewerbung</em> (candidatura), <em>das Vorstellungsgespräch</em> (entrevista de emprego), <em>der Lebenslauf</em> (currículo)."}, {"q": "Qual palavra NÃO pertence ao campo 'Arbeit' (trabalho)?", "opts": ["die Wolke", "das Gehalt", "die Kündigung", "der Kollege"], "ans": 0, "expl": "<strong>Correto: die Wolke</strong> (nuvem) — não tem relação com trabalho. Os outros são: <em>das Gehalt</em> (salário), <em>die Kündigung</em> (demissão/aviso), <em>der Kollege</em> (colega de trabalho)."}, {"q": "„Er ___ seinen Job, weil die Firma Pleite machte.“ (perdeu)", "opts": ["verlor", "vergab", "verließ", "verkaufte"], "ans": 0, "expl": "<strong>Correto: verlor</strong> — <em>verlieren</em> (perder) no Präteritum = <em>verlor</em>. Compare: <em>verlassen</em> (deixar voluntariamente), <em>kündigen</em> (demitir-se ou demitir). <em>Pleite machen</em> = ir à falência."}, {"q": "O que significa 'in Teilzeit arbeiten'?", "opts": ["trabalhar meio período", "trabalhar horas extras", "trabalhar de home office", "trabalhar à noite"], "ans": 0, "expl": "<strong>Correto: trabalhar meio período</strong> — <em>Teilzeit</em> = meio período / tempo parcial. <em>Vollzeit</em> = tempo integral. <em>Überstunden machen</em> = fazer horas extras. <em>im Homeoffice arbeiten</em> = trabalhar de casa."}, {"q": "„Sie ___ sich schon seit Wochen auf die Stelle.“ (candidatar-se)", "opts": ["bewirbt sich", "bewerbt sich", "bewirbt", "bewerbst sich"], "ans": 0, "expl": "<strong>Correto: bewirbt sich</strong> — <em>sich bewerben</em> é verbo reflexivo e forte: ich bewerbe mich, du bewirbst dich, er/sie <em>bewirbt sich</em>. A mudança e→i ocorre nas formas du e er/sie/es."}], "umwelt": [{"q": "Was bedeutet 'der Klimawandel'?", "opts": ["a mudança climática", "o tempo meteorológico", "a previsão do tempo", "o aquecimento do oceano"], "ans": 0, "expl": "<strong>Correto: a mudança climática</strong> — <em>das Klima</em> (clima) + <em>der Wandel</em> (mudança). Vocabulário relacionado: <em>die Erderwärmung</em> (aquecimento global), <em>die Umweltverschmutzung</em> (poluição ambiental), <em>erneuerbare Energie</em> (energia renovável)."}, {"q": "„Wir müssen mehr ___.“ (reciclar)", "opts": ["recyceln", "recyclieren", "recyceln gehen", "recyclern"], "ans": 0, "expl": "<strong>Correto: recyceln</strong> — Verbo fraco. <em>recyceln, recycelt, hat gerecycelt</em>. Relacionados: <em>Müll trennen</em> (separar o lixo), <em>der Abfall</em> (resíduo), <em>die Mülltrennung</em> (separação de lixo)."}, {"q": "Qual palavra significa 'sustentável'?", "opts": ["nachhaltig", "sauber", "umweltfeindlich", "schädlich"], "ans": 0, "expl": "<strong>Correto: nachhaltig</strong> — <em>Nachhaltigkeit</em> = sustentabilidade. <em>sauber</em> = limpo, <em>umweltfeindlich</em> = anti-ecológico, <em>schädlich</em> = prejudicial/nocivo."}, {"q": "O que significa 'Ressourcen schonen'?", "opts": ["poupar recursos", "desperdiçar recursos", "encontrar recursos", "compartilhar recursos"], "ans": 0, "expl": "<strong>Correto: poupar recursos</strong> — <em>schonen</em> = poupar, preservar. <em>verschwenden</em> = desperdiçar. Outros: <em>Energie sparen</em> (economizar energia), <em>den CO2-Ausstoß reduzieren</em> (reduzir emissões de CO2)."}], "koerper": [{"q": "O que significa 'Ich fühle mich unwohl'?", "opts": ["Me sinto mal/desconfortável", "Estou com febre", "Preciso de medicamento", "Tenho uma consulta"], "ans": 0, "expl": "<strong>Correto: Me sinto mal</strong> — <em>sich unwohl fühlen</em> = sentir-se mal/desconfortável. <em>sich wohlfühlen</em> = sentir-se bem. Em consultório: <em>Was fehlt Ihnen?</em> (O que o Sr./Sra. tem?), <em>Wo tut es weh?</em> (Onde dói?)"}, {"q": "„Er hat sich den Arm ___.“ (quebrou)", "opts": ["gebrochen", "gebracht", "gebrachen", "zerbrochen"], "ans": 0, "expl": "<strong>Correto: gebrochen</strong> — <em>brechen</em> (quebrar) = Partizip II: <em>gebrochen</em>. <em>sich den Arm brechen</em> = quebrar o braço. <em>zerbrechen</em> = partir em pedaços (para objetos). <em>bringen → gebracht</em> é diferente."}, {"q": "Qual expressão significa 'marcar uma consulta médica'?", "opts": ["einen Arzttermin machen", "zum Arzt gehen können", "mit dem Arzt sprechen", "Medikamente nehmen"], "ans": 0, "expl": "<strong>Correto: einen Arzttermin machen</strong> — <em>einen Termin machen/vereinbaren</em> = marcar uma consulta. <em>die Krankenversicherung</em> = plano de saúde. <em>das Rezept</em> = receita médica."}, {"q": "„Das Medikament wird dreimal ___ eingenommen.“ (ao dia)", "opts": ["täglich", "tägig", "pro Tag zu nehmen", "damals"], "ans": 0, "expl": "<strong>Correto: täglich</strong> — <em>täglich</em> = diariamente. A dosagem: <em>dreimal täglich</em> = três vezes ao dia. Outros: <em>morgens/mittags/abends</em> = de manhã / ao meio-dia / à noite."}]};
+const readingData = [{"text": "Die Stadt München plant, bis 2035 vollständig auf erneuerbare Energien umzustellen. Laut Bürgermeister wird die Stadt dafür 500 Millionen Euro investieren. Ein Teil davon soll für Solaranlagen auf öffentlichen Gebäuden verwendet werden. Kritiker befürchten jedoch, dass die Kosten zu hoch sind und die Bürger durch höhere Steuern belastet werden könnten.", "questions": [{"q": "Wann will München auf erneuerbare Energien umstellen?", "opts": ["Bis 2035", "Bis 2030", "Sofort", "Bis 2050"], "ans": 0, "expl": "<strong>Correto: Bis 2035</strong> — O texto diz explicitamente <em>bis 2035 vollständig auf erneuerbare Energien umzustellen</em>. <em>umstellen auf</em> = fazer a transição para."}, {"q": "Wie viel Geld wird investiert?", "opts": ["500 Millionen Euro", "5 Milliarden Euro", "50 Millionen Euro", "500.000 Euro"], "ans": 0, "expl": "<strong>Correto: 500 Millionen Euro</strong> — Atenção à distinção: <em>Millionen</em> vs. <em>Milliarden</em>. <em>Millionen</em> = milhões, <em>Milliarden</em> = bilhões em alemão."}, {"q": "Was kritisieren die Kritiker?", "opts": ["Die Kosten sind zu hoch", "Die Idee ist gut, aber langsam", "Solaranlagen sind ineffizient", "Der Bürgermeister ist nicht zuständig"], "ans": 0, "expl": "<strong>Correto: Die Kosten sind zu hoch</strong> — <em>befürchten</em> = temer. Os críticos temem que os custos sejam altos demais e que os cidadãos paguem mais impostos (<em>höhere Steuern</em>)."}]}, {"text": "Homeoffice hat sich in Deutschland seit der Pandemie stark verbreitet. Eine aktuelle Studie zeigt, dass 42% der Beschäftigten mindestens einmal pro Woche von zu Hause arbeiten. Viele Arbeitnehmer schätzen die bessere Work-Life-Balance, während Arbeitgeber oft die fehlende Teamkommunikation als Problem sehen. Einige Firmen haben deshalb hybride Modelle eingeführt.", "questions": [{"q": "Wie viel Prozent arbeiten mindestens einmal pro Woche im Homeoffice?", "opts": ["42%", "24%", "52%", "14%"], "ans": 0, "expl": "<strong>Correto: 42%</strong> — Leitura de números em alemão: <em>zweiundvierzig Prozent</em>. Cuidado com números parecidos: 42 diferente de 24 (vierundzwanzig)."}, {"q": "Was schätzen die Arbeitnehmer am Homeoffice?", "opts": ["Die bessere Work-Life-Balance", "Das höhere Gehalt", "Die kurzen Wege", "Den ruhigen Arbeitsplatz"], "ans": 0, "expl": "<strong>Correto: Die bessere Work-Life-Balance</strong> — <em>schätzen</em> = valorizar/apreciar. O texto diz que os trabalhadores valorizam o equilíbrio entre vida pessoal e profissional."}, {"q": "Was haben einige Firmen als Reaktion eingeführt?", "opts": ["Hybride Modelle", "Mehr Urlaubstage", "Höhere Gehälter", "Flexiblere Arbeitszeiten"], "ans": 0, "expl": "<strong>Correto: Hybride Modelle</strong> — <em>einführen</em> = introduzir/implementar. <em>hybride Modelle</em> = modelos híbridos (combinação de escritório e home office)."}]}, {"text": "In Deutschland gibt es verschiedene Möglichkeiten, öffentliche Verkehrsmittel zu nutzen. Das Deutschlandticket kostet 49 Euro pro Monat und gilt für alle Busse und Bahnen im Nahverkehr. Viele Städte bieten außerdem Fahrradverleihsysteme an. Laut einer Umfrage nutzen immer mehr Menschen diese Angebote, um das Auto stehen zu lassen und die Umwelt zu schonen.", "questions": [{"q": "Was kostet das Deutschlandticket?", "opts": ["49 Euro pro Monat", "9 Euro pro Monat", "49 Euro pro Jahr", "29 Euro pro Monat"], "ans": 0, "expl": "<strong>Correto: 49 Euro pro Monat</strong> — O texto menciona diretamente o preço. <em>das Deutschlandticket</em> = bilhete nacional alemão para transporte público regional."}, {"q": "Wofür gilt das Deutschlandticket?", "opts": ["Alle Busse und Bahnen im Nahverkehr", "Alle Züge in Deutschland", "Nur für U-Bahnen", "Für Busse und Fernzüge"], "ans": 0, "expl": "<strong>Correto: Alle Busse und Bahnen im Nahverkehr</strong> — <em>der Nahverkehr</em> = transporte local/regional. Não vale para trens de longa distância (Fernverkehr). <em>gelten für</em> = ser válido para."}, {"q": "Warum nutzen die Menschen mehr öffentliche Verkehrsmittel?", "opts": ["Um die Umwelt zu schonen", "Weil Autos verboten sind", "Weil es billiger als das Auto ist", "Weil es schneller ist"], "ans": 0, "expl": "<strong>Correto: Um die Umwelt zu schonen</strong> — A finalidade com <em>um...zu + Infinitiv</em> (para). <em>die Umwelt schonen</em> = proteger/poupar o meio ambiente. <em>das Auto stehen lassen</em> = deixar o carro parado."}]}];
+
+const st = {
+  g: { topic: 'konjunktiv', idx: 0, correct: 0, total: 0 },
+  v: { topic: 'beruf', idx: 0, correct: 0, total: 0 },
+  r: { textIdx: 0, qIdx: 0, correct: 0, total: 0 }
+};
+
+function showSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'grammar') renderGrammar();
+  if (name === 'vocab') renderVocab();
+  if (name === 'reading') renderReading();
+}
+
+function selectGrammarTopic(topic, el) {
+  document.querySelectorAll('#grammar .topic-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  st.g.topic = topic; st.g.idx = 0; renderGrammar();
+}
+
+function selectVocabTopic(topic, el) {
+  document.querySelectorAll('#vocab .topic-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  st.v.topic = topic; st.v.idx = 0; renderVocab();
+}
+
+function buildExercise(q, idx, total, fn, prefix) {
+  const label = prefix ? prefix + ' — Questão ' + (idx+1) + ' de ' + total : 'Questão ' + (idx+1) + ' de ' + total;
+  return '<div class="exercise-box">'
+    + '<p class="counter-badge">' + label + '</p>'
+    + '<p class="exercise-question">' + q.q + '</p>'
+    + '<div class="options">' + q.opts.map((o,i) => '<button class="option-btn" onclick="' + fn + '(' + i + ')">' + o + '</button>').join('') + '</div>'
+    + '<div class="explanation" id="expl"></div>'
+    + '<button class="next-btn" id="nxt">Próxima questão →</button>'
+    + '</div>';
+}
+
+function resolveAnswer(i, q, score, correctId, totalId, onNext) {
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  document.querySelectorAll('.option-btn')[q.ans].classList.add('correct');
+  if (i !== q.ans) document.querySelectorAll('.option-btn')[i].classList.add('wrong');
+  score.total++; if (i === q.ans) score.correct++;
+  document.getElementById(correctId).textContent = score.correct;
+  document.getElementById(totalId).textContent = score.total;
+  const eb = document.getElementById('expl');
+  eb.innerHTML = '<h4>' + (i === q.ans ? '✓ Muito bem!' : '✗ Não foi desta vez.') + '</h4><p>' + q.expl + '</p>';
+  eb.className = 'explanation show' + (i !== q.ans ? ' error' : '');
+  const nb = document.getElementById('nxt');
+  nb.className = 'next-btn show';
+  nb.onclick = onNext;
+}
+
+function renderGrammar() {
+  const qs = grammarData[st.g.topic];
+  document.getElementById('g-progress').style.width = Math.round((st.g.idx / qs.length) * 100) + '%';
+  document.getElementById('grammar-exercise').innerHTML = buildExercise(qs[st.g.idx], st.g.idx, qs.length, 'answerGrammar');
+}
+
+function renderVocab() {
+  const qs = vocabData[st.v.topic];
+  document.getElementById('v-progress').style.width = Math.round((st.v.idx / qs.length) * 100) + '%';
+  document.getElementById('vocab-exercise').innerHTML = buildExercise(qs[st.v.idx], st.v.idx, qs.length, 'answerVocab');
+}
+
+function renderReading() {
+  const text = readingData[st.r.textIdx];
+  const qs = text.questions;
+  document.getElementById('r-progress').style.width = Math.round((st.r.qIdx / qs.length) * 100) + '%';
+  document.getElementById('reading-exercise').innerHTML =
+    '<div class="text-box">' + text.text + '</div>' +
+    buildExercise(qs[st.r.qIdx], st.r.qIdx, qs.length, 'answerReading', 'Texto ' + (st.r.textIdx+1) + '/' + readingData.length);
+}
+
+window.answerGrammar = function(i) {
+  const qs = grammarData[st.g.topic];
+  resolveAnswer(i, qs[st.g.idx], st.g, 'g-correct', 'g-total', () => {
+    st.g.idx = (st.g.idx + 1) % qs.length; renderGrammar();
+  });
+};
+
+window.answerVocab = function(i) {
+  const qs = vocabData[st.v.topic];
+  resolveAnswer(i, qs[st.v.idx], st.v, 'v-correct', 'v-total', () => {
+    st.v.idx = (st.v.idx + 1) % qs.length; renderVocab();
+  });
+};
+
+window.answerReading = function(i) {
+  const text = readingData[st.r.textIdx];
+  resolveAnswer(i, text.questions[st.r.qIdx], st.r, 'r-correct', 'r-total', () => {
+    st.r.qIdx++;
+    if (st.r.qIdx >= text.questions.length) { st.r.textIdx = (st.r.textIdx + 1) % readingData.length; st.r.qIdx = 0; }
+    renderReading();
+  });
+};
+
+renderGrammar();
+</script>
+</body>
+</html>
